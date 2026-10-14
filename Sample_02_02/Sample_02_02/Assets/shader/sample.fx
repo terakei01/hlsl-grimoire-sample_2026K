@@ -1,3 +1,9 @@
+cbuffer PerFrame : register(b0)
+{
+    float g_time;
+    float3 padding;
+}
+
 // 頂点シェーダーへの入力頂点構造体
 struct VSInput
 {
@@ -11,6 +17,12 @@ struct VSOutput
     float4 pos : SV_POSITION;
     float3 color : COLOR; // カラーの情報も出力する
 };
+
+float remapClamped(float value, float low1, float high1, float low2, float high2)
+{
+    float t = saturate((value - low1) / (high1 - low1));
+    return lerp(low2, high2, t);
+}
 
 // 頂点シェーダー
 // 1. 引数は変換前の頂点情報
@@ -46,6 +58,7 @@ float4 PSMain(VSOutput vsOut) : SV_Target0
     //color.x = color.x * 0.1f;
     color.x = vsOut.pos % 2.27;
     color.x = step(0.5f, color.x);
+    color.z = remapClamped(color.x, 0.0f, 1.0f, 0.0f, 256.0f);
     //color.z = step(0.3f, vsOut.color.z);
     //color.x = vsOut.color.x;
     //color.y = vsOut.color.y;
@@ -55,3 +68,4 @@ float4 PSMain(VSOutput vsOut) : SV_Target0
     color.w = 1.0f; //A
     return color;
 }
+

@@ -11,7 +11,7 @@ void InitRootSignature(RootSignature& rs);
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLine, int nCmdShow)
 {
     // ゲームの初期化
-    InitGame(hInstance, hPrevInstance, lpCmdLine, nCmdShow, TEXT("Game"));
+    InitGame(hInstance, hPrevInstance, lpCmdLine, nCmdShow, TEXT("Chapter4演習2"));
 
     //////////////////////////////////////
     // ここから初期化を行うコードを記述する
@@ -30,14 +30,23 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
     triangle.Init(rootSignature);
 
     // step-1 三角形ポリゴンにUV座標を設定
+    //bレジスタ、とtレジスタというものがある
+    triangle.SetUVCoord(0, 50.0f, 10.0f);
+    triangle.SetUVCoord(1, 0.5f, 0.0f);
+    triangle.SetUVCoord(2, 100.0f, -5.0f);
 
     // step-2 テクスチャをロード
+    Texture tex;
+    tex.InitFromDDSFile(L"Assets/image/sample_00.dds");
 
     // ディスクリプタヒープを作成
     DescriptorHeap ds;
     ds.RegistConstantBuffer(0, cb); // ディスクリプタヒープに定数バッファを登録
 
     // step-3 テクスチャをディスクリプタヒープに登録
+    ds.RegistShaderResource(
+        0,//レジスタ番号
+        tex);//レジスタに設定するテクスチャ
 
     ds.Commit();                    //ディスクリプタヒープへの登録を確定
 
@@ -70,6 +79,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
 
         //三角形をドロー
         triangle.Draw(renderContext);
+        
 
         /// //////////////////////////////////////
         //絵を描くコードを書くのはここまで！！！
