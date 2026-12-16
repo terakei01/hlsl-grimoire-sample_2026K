@@ -14,6 +14,8 @@ struct DirectionLight
 
 ///////////////////////////////////////////////////////////////////
 // ウィンドウプログラムのメイン関数
+// 
+// ライトをつけた。それでモデルを表示した。
 ///////////////////////////////////////////////////////////////////
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLine, int nCmdShow)
 {
@@ -36,9 +38,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
 
     directionLig.ligDirection.Normalize();
 
-    directionLig.color.x = 0.5f;
-    directionLig.color.y = 0.5f;
-    directionLig.color.z = 0.0f;
+    directionLig.color = { 0.5,0.5,0.0 };
 
     // step-3 モデルを初期化する
     ModelInitData modelInitData;

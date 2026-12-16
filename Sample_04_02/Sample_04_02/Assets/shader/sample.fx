@@ -94,5 +94,6 @@ float4 PSMain(SPSIn psIn) : SV_Target0
     // step-10 最終出力カラーに光を乗算する
     finalColor.xyz *= diffuseLing;
 
+    float3 a = reflect(10,10);
     return finalColor;
 }

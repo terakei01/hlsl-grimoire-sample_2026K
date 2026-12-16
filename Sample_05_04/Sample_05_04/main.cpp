@@ -18,6 +18,11 @@ struct Light
     float pad3;
 
     // step-1 地面色と天球色、地面の法線を追加する
+    Vector3 groundColor;
+    float pad4;
+    Vector3 skyColor;
+    float pad5;
+    Vector3 groundNormal;//地面の法線
 };
 
 //////////////////////////////////////
@@ -53,6 +58,11 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     InitAmbientLight(light);
 
     // step-2 地面色、天球色、地面の法線のデータを設定する
+    light.groundColor = { 0.7f,0.5f,0.3f };
+
+    light.skyColor = { 0.15f,0.7f,0.95f };
+
+    light.groundNormal = { 0.0f,1.0f,0.0f };
 
     // モデルを初期化する
     // モデルを初期化するための情報を構築する
@@ -80,7 +90,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         qRotY.Apply(light.dirDirection);
 
         // 背景モデルをドロー
-        // bgModel.Draw(renderContext);
+         bgModel.Draw(renderContext);
 
         // ティーポットモデルをドロー
         teapotModel.Draw(renderContext);

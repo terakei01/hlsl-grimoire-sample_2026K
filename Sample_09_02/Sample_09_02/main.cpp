@@ -25,8 +25,19 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
     //////////////////////////////////////
 
     // step-1 ワイプパラメータ構造体を定義する
+    struct WipeParam
+    {
+        Vector2 wipedir;//ワイプの方向
+        float wipeSize;//パディング
+    };
 
     // step-2 ワイプパラメータを初期化する
+    WipeParam wipeParam;
+
+    //ワイプの方向を右下に設定する
+    wipeParam.wipedir.Set(1.0f, 1.0f);
+    wipeParam.wipedir.Normalize();
+    wipeParam.wipeSize = 0.0f;
 
     // まずはSpriteクラスの初期化オブジェクトを作成する
     SpriteInitData spriteInitData;

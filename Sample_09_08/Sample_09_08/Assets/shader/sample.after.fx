@@ -40,7 +40,7 @@ float4 PSMain(PSInput In) : SV_Target0
 {
     float4 color = colorTexture.Sample(Sampler, In.uv);
 
-    // step-1 画像を徐々にセピア調に変化させていく
+    // step-1 画像を徐々にセピア調に変化させていく  
     // ピクセルの明るさを計算する
     float Y  =  0.299f * color.r + 0.587f * color.g + 0.114f * color.b;
 

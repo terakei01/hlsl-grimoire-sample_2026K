@@ -4,19 +4,22 @@
 // 頂点シェーダーへの入力
 struct SVSIn
 {
-    float4 pos      : POSITION;
-    float3 normal   : NORMAL;
-    float2 uv       : TEXCOORD0;
+    float4 pos : POSITION;
+    float3 normal : NORMAL;
+    float2 uv : TEXCOORD0;
 };
 
 // ピクセルシェーダーへの入力
 struct SPSIn
 {
-    float4 pos      : SV_POSITION;
-    float3 normal   : NORMAL;
-    float2 uv       : TEXCOORD0;
+    float4 pos : SV_POSITION;
+    float3 normal : NORMAL;
+    float2 uv : TEXCOORD0;
     float3 worldPos : TEXCOORD1;
     // step-1 ピクセルシェーダーへの入力にカメラ空間の法線を追加する
+    //Normalとは法線で面や頂点が向いている方向について、
+    //UVマッピングと同じで貼り付けを行いRGBを使用する。それで凹凸などが作成できる。
+    float3 normalInView : TexCOORD2; //カメラ空間の法線
 };
 
 ///////////////////////////////////////////
@@ -25,19 +28,19 @@ struct SPSIn
 // モデル用の定数バッファー
 cbuffer ModelCb : register(b0)
 {
-    float4x4 mWorld;
-    float4x4 mView;
-    float4x4 mProj;
+    float4x4 mWorld; //ワールド座標変換式
+    float4x4 mView; //カメラ座標座標変換式
+    float4x4 mProj; //スクリーン座標返還式
 };
 
 // ライトデータにアクセスするための定数バッファーを用意する
 cbuffer DirectionLightCb : register(b1)
 {
     // ディレクションライト用のデータ
-    float3 dirDirection;    // ライトの方向
-    float3 dirColor;        // ライトのカラー
-    float3 eyePos;          // 視点の位置
-    float3 ambientLight;    // アンビエントライト
+    float3 dirDirection; // ライトの方向
+    float3 dirColor; // ライトのカラー
+    float3 eyePos; // 視点の位置
+    float3 ambientLight; // アンビエントライト
 };
 
 ///////////////////////////////////////////
@@ -65,16 +68,19 @@ SPSIn VSMain(SVSIn vsIn, uniform bool hasSkin)
 {
     SPSIn psIn;
 
-    psIn.pos = mul(mWorld, vsIn.pos);   // モデルの頂点をワールド座標系に変換
+    psIn.pos = mul(mWorld, vsIn.pos); // モデルの頂点をワールド座標系に変換
     psIn.worldPos = psIn.pos;
-    psIn.pos = mul(mView, psIn.pos);    // ワールド座標系からカメラ座標系に変換
-    psIn.pos = mul(mProj, psIn.pos);    // カメラ座標系からスクリーン座標系に変換
+    psIn.pos = mul(mView, psIn.pos); // ワールド座標系からカメラ座標系に変換
+    psIn.pos = mul(mProj, psIn.pos); // カメラ座標系からスクリーン座標系に変換
 
+    /////////////////////////////////////////
     // 頂点法線をピクセルシェーダーに渡す
     psIn.normal = mul(mWorld, vsIn.normal); // 法線を回転させる
+    /////////////////////////////////////////
     psIn.uv = vsIn.uv;
 
     // step-2 カメラ空間の法線を求める
+    psIn.normalInView = mul(mView, float4(psIn.normal, 0.0f));
 
     return psIn;
 }
@@ -90,16 +96,28 @@ float4 PSMain(SPSIn psIn) : SV_Target0
     // リムライトの強さを求める
 
     // step-3 サーフェイスの法線と光の入射方向に依存するリムの強さを求める
+    //dotは角度の違いを求めるものdirDirectionから見てpsIn.normalがどれくらい違うかそれの数値で
+    //引く１をするmaxは大きい方を返すだからClampに近い。
+    float power1 = 1.0f - max(0.0f, dot(dirDirection, psIn.normal));
 
     // step-4 サーフェイスの法線と視線の方向に依存するリムの強さを求める
+    float3 power2 = 1.0f - max(0.0f, psIn.normalInView.z * -1.0f);
 
     // step-5 最終的なリムの強さを求める
+    float limPower = power1 * power2;
+    
+    //pow()を使用して強さの変化を指数関数的にする
+    limPower = pow(limPower, 1.3f);
 
     // 最終的な反射光を求める
     float3 finalLig = directionLig + ambientLight;
 
     // step-6 最終的な反射光にリムライトの反射光を合算する
-
+    float3 limColor = limPower * dirColor;
+    
+    //最終的な反射光にリムの反射光を合算する。
+    finalLig += limColor;
+    
     float4 finalColor = g_texture.Sample(g_sampler, psIn.uv);
 
     // テクスチャカラーに求めた光を乗算して最終出力カラーを求める

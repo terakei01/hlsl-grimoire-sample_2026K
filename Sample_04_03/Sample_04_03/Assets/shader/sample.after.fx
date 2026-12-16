@@ -4,17 +4,17 @@
 // 頂点シェーダーへの入力
 struct SVSIn
 {
-    float4 pos      : POSITION;
-    float3 normal   : NORMAL;
-    float2 uv       : TEXCOORD0;
+    float4 pos : POSITION;
+    float3 normal : NORMAL;
+    float2 uv : TEXCOORD0;
 };
 
 // ピクセルシェーダーへの入力
 struct SPSIn
 {
-    float4 pos      : SV_POSITION;
-    float3 normal   : NORMAL;
-    float2 uv       : TEXCOORD0;
+    float4 pos : SV_POSITION;
+    float3 normal : NORMAL;
+    float2 uv : TEXCOORD0;
     float3 worldPos : TEXCOORD1;
 };
 
@@ -32,11 +32,11 @@ cbuffer ModelCb : register(b0)
 // ディレクションライト用のデータを受け取るための定数バッファーを用意する
 cbuffer DirectionLightCb : register(b1)
 {
-    float3 ligDirection;    //ライトの方向
-    float3 ligColor;        //ライトのカラー
+    float3 ligDirection; //ライトの方向
+    float3 ligColor; //ライトのカラー
 
     // step-3 視点のデータにアクセスするための変数を定数バッファーに追加する
-    float3 eyePos;          //視点の位置
+    float3 eyePos; //視点の位置
 };
 
 ///////////////////////////////////////////
@@ -57,10 +57,10 @@ SPSIn VSMain(SVSIn vsIn, uniform bool hasSkin)
 {
     SPSIn psIn;
 
-    psIn.pos = mul(mWorld, vsIn.pos);   // モデルの頂点をワールド座標系に変換
+    psIn.pos = mul(mWorld, vsIn.pos); // モデルの頂点をワールド座標系に変換
     psIn.worldPos = vsIn.pos;
-    psIn.pos = mul(mView, psIn.pos);    // ワールド座標系からカメラ座標系に変換
-    psIn.pos = mul(mProj, psIn.pos);    // カメラ座標系からスクリーン座標系に変換
+    psIn.pos = mul(mView, psIn.pos); // ワールド座標系からカメラ座標系に変換
+    psIn.pos = mul(mProj, psIn.pos); // カメラ座標系からスクリーン座標系に変換
 
     // 頂点法線をピクセルシェーダーに渡す
     psIn.normal = mul(mWorld, vsIn.normal); // 法線を回転させる
@@ -79,7 +79,7 @@ float4 PSMain(SPSIn psIn) : SV_Target0
     t *= -1.0f;
 
     // 内積の結果が0以下なら0にする
-    if(t < 0.0f)
+    if (t < 0.0f)
     {
         t = 0.0f;
     }
@@ -96,7 +96,7 @@ float4 PSMain(SPSIn psIn) : SV_Target0
 
     // step-6 鏡面反射の強さを求める
     t = dot(refVec, toEye);
-    if(t < 0.0f)
+    if (t < 0.0f)
     {
         t = 0.0f;
     }
