@@ -53,19 +53,7 @@ float4 PSMain(VSOutput vsOut) : SV_Target0
     //return float4(1.0f, 1.0f, 0.0f, 1.0f);
 
     // step-4 頂点シェーダーから受け取ったカラーを出力する
-    float4 color;
-    //color.x = vsOut.pos % 20.27f;
-    //color.x = color.x * 0.1f;
-    color.x = vsOut.pos % 2.27;
-    color.x = step(0.5f, color.x);
-    color.z = remapClamped(color.x, 0.0f, 1.0f, 0.0f, 256.0f);
-    //color.z = step(0.3f, vsOut.color.z);
-    //color.x = vsOut.color.x;
-    //color.y = vsOut.color.y;
-    //color.z = vsOut.color.z;
-    //color.y = 1, 1, 1, 1;
-    //color.z = 1, 1, 1, 1;
-    color.w = 1.0f; //A
-    return color;
+    step(vsOut.pos.x, 0.1f);
+    return float4(0.0f, 0.0f, 1.0f, 1.0f);
 }
 
